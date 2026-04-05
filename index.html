@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Cat API Explorer</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN for Stock Chart integration -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="hero">
+            <h1>🐱 The Cat API Explorer</h1>
+            <p>Discover random cat photos and explore different breeds!</p>
+        </header>
+
+        <main class="main-content">
+
+            <div class="control-panel">
+                <h2>Choose Your Adventure</h2>
+                <div class="button-grid">
+                    <button id="randomCatBtn" class="api-button primary">
+                        🎲 Random Cat
+                    </button>
+                    <button id="breedListBtn" class="api-button secondary">
+                        📋 List All Breeds
+                    </button>
+                    <button id="randomBreedBtn" class="api-button tertiary">
+                        🎯 Random Breed
+                    </button>
+                    <button id="showJsonBtn" class="api-button info">
+                        📄 Show Raw JSON
+                    </button>
+                    <button id="showPriceChartBtn" class="api-button" style="background-color: #10b981; color: white;">
+                        📈 Stock Price Chart
+                    </button>
+                </div>
+
+                <!-- TODO: Add breed search functionality -->
+                <div class="search-section">
+                    <h3>Search by Breed</h3>
+                    <input type="text" id="breedInput" placeholder="Enter breed name (e.g., siamese, persian)" />
+                    <button id="searchBreedBtn" class="api-button search">
+                        🔍 Search Breed
+                    </button>
+                </div>
+                
+                <!-- Compare Breeds Section -->
+                <div class="compare-section" style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid #e2e8f0;">
+                    <h3>Compare Breeds</h3>
+                    <button id="compareBreedsBtn" class="api-button" style="background-color: #9f7aea; color: white; width: 100%;">
+                        🐱 Compare Random Breeds
+                    </button>
+                </div>
+            </div>
+
+            <div class="results-container">
+                <div id="loading" class="loading hidden">
+                    <div class="spinner"></div>
+                    <p>Fetching adorable cats...</p>
+                </div>
+
+                <div id="result" class="result-display">
+                    <div class="welcome-message">
+                        <h3>Welcome to The Cat API Explorer!</h3>
+                        <p>Click any button above to start exploring. This project will teach you:</p>
+                        <ul>
+                            <li>How to make API calls with JavaScript</li>
+                            <li>Working with JSON data</li>
+                            <li>Displaying images from APIs</li>
+                            <li>Handling different API endpoints</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Stock Chart Container (hidden by default) -->
+                <div id="stockChartContainer" class="hidden" style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-top: 20px;">
+                    <h3>📈 Stock Performance</h3>
+                    <div style="margin-bottom: 15px; display: flex; gap: 10px; justify-content: center;">
+                        <button id="sortAZ" class="api-button" style="padding: 8px 15px; font-size: 14px;">Sort A-Z</button>
+                        <button id="sortZA" class="api-button" style="padding: 8px 15px; font-size: 14px;">Sort Z-A</button>
+                        <button id="sortPrice" class="api-button" style="padding: 8px 15px; font-size: 14px;">Sort by Price</button>
+                    </div>
+                    <canvas id="stockChart"></canvas>
+                </div>
+
+                <!-- Offline fallback data -->
+                <div id="fallback" class="fallback-notice hidden">
+                    <h3>🚧 API Unavailable</h3>
+                    <p>Don't worry! Here's some fallback data to practice with:</p>
+                    <div class="fallback-content">
+                        <h4>Sample Cat Breeds:</h4>
+                        <ul>
+                            <li>Siamese</li>
+                            <li>Persian</li>
+                            <li>Maine Coon</li>
+                            <li>British Shorthair</li>
+                            <li>Abyssinian</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <!-- CACHE MANAGEMENT DASHBOARD -->
+            <div class="cache-dashboard">
+                <div class="cd-header">
+                    <h2>⚙️ Cache Management Dashboard</h2>
+                </div>
+                
+                <div class="cd-controls">
+                    <button id="cdLoadFreshBtn" class="cd-btn cd-btn-yellow">🔄 Load App Fresh</button>
+                    <button id="cdLoadCacheBtn" class="cd-btn cd-btn-green">📦 Load App (Cache)</button>
+                    <button id="cdClearCacheBtn" class="cd-btn cd-btn-red">🗑️ Clear All Cache</button>
+                </div>
+
+                <div class="cd-stats-grid">
+                    <div class="cd-stat-card">
+                        <h3>Cache Performance</h3>
+                        <p>Hits: <span id="cdHits" class="cd-text-green">0</span></p>
+                        <p>Misses: <span id="cdMisses" class="cd-text-red">0</span></p>
+                        <p>Hit Rate: <span id="cdHitRate" class="cd-text-blue">0%</span></p>
+                    </div>
+                    <div class="cd-stat-card">
+                        <h3>Storage Usage</h3>
+                        <p>Size Used: <span id="cdSizeUsed">0 KB</span></p>
+                        <p>Total Allowed: <span>5 MB</span></p>
+                        <p>Utilization: <span id="cdUtilization">0%</span></p>
+                    </div>
+                    <div class="cd-stat-card">
+                        <h3>Cache Settings</h3>
+                        <p>TTL (minutes): <span id="cdTtlDisplay">5</span>min</p>
+                        <div class="cd-ttl-control">
+                            <input type="number" id="cdTtlInput" value="5" min="1" max="60" />
+                            <button id="cdApplyTtlBtn" class="cd-btn cd-btn-pink">Apply</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cd-cached-items">
+                    <h3>Cached Items</h3>
+                    <div id="cdKeysContainer" class="cd-keys-list">
+                        <!-- Keys will be populated here -->
+                    </div>
+                    <div class="cd-terminal">
+                        <pre id="cdTerminalOutput">Select a cache key to view details...</pre>
+                    </div>
+                </div>
+
+                <div class="cd-status">
+                    Status: <span id="cdStatusText">Initialized successfully</span>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>Built with ❤️ using <a href="https://thecatapi.com/" target="_blank">The Cat API</a></p>
+            <p>Perfect for learning API integration!</p>
+        </footer>
+    </div>
+
+    <div id="favoritesModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>❤️ My Favorite Cats</h2>
+            <div id="favoritesList" class="favorites-grid"></div>
+        </div>
+    </div>
+    <button id="viewFavoritesBtn" class="api-button" style="position: fixed; bottom: 20px; right: 20px; z-index: 1000; background-color: #9f7aea; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">
+        ❤️ View Favorites
+    </button>
+    <script src="script.js"></script>
+</body>
+</html>
